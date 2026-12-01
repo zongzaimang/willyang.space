@@ -2,6 +2,16 @@
 
 这是一个由结构化内容生成的静态作品集。正式源码与内容生成到独立的 `dist-static/`，本地预览和 GitHub Pages 使用同一份产物。现有页面布局、项目地址与历史链接保持兼容。
 
+## 云端 Codex 维护
+
+日常维护从 GitHub 仓库的 `main` 开始。GitHub 保存站点源码、项目 Markdown 和构建所需的发布图片。Google Drive 保存 MasterGo 导出的原始素材和待整理资料。正式构建读取 Git 仓库中的文件，因此 GitHub Actions 可以独立完成发布。
+
+交接时，核对原 OneDrive 工作区的未提交改动、未推送提交和被 Git 忽略的素材。需要保留的源码改动通过 GitHub 提交，需要继续使用的原始素材迁入 Google Drive。后续日常维护从 GitHub 拉取，避免在两份工作区并行编辑。
+
+Google Drive 的目录结构和固定入口待确定。试跑时可以使用指定的一份项目素材文件夹或 ZIP。将素材下载或解包至当前云端工作区下的 `mastergo-exports/<项目ID>/`，再按 [素材导入流程](MASTERGO_WORKFLOW.md) 预览差异和应用导入。
+
+首次交接验证在独立分支上进行。先用干净的 `main` 执行内容检查、流程测试、正式构建和发布包校验，再用一份真实素材验证导入差异及草稿预览。确认封面、图片顺序和透明效果后，通过 PR 检查验证云端的 GitHub 写入和 CI。正式发布及线上校验沿用下文流程。
+
 ## 环境与常用入口
 
 Node.js >= 22.13，pnpm 11.19.0。构建、内容检查、图片优化和浏览器测试均使用锁定的开发依赖。
@@ -77,7 +87,7 @@ Obsidian 已将粘贴附件目录设为仓库根目录的 `assets/`。直接粘�
 
 `id` 是稳定内部标识，`slug` 决定公开地址，`aliases` 保存曾经使用的地址，`legacyIds` 保留旧 `project.html?id=...` 链接。不要为更新日期而改变 ID。修改 slug 时，把原 slug 加入 aliases。归档项目的当前地址和别名都不生成，旧查询地址回到项目选择页。
 
-MasterGo 保留创作和精选展示素材，本地内容文件保存确认过的发布版本。来源链接记录在 `source.url`；未知来源保持空值，不猜测。导入记录包含时间和素材哈希版本，详情见 [MASTERGO_WORKFLOW.md](MASTERGO_WORKFLOW.md)。
+MasterGo 保留创作和精选展示素材，本地内容文件保存确认过的发布版本。历史来源链接集中记录在 `docs/project-import-history.md`。导入记录包含时间和素材哈希版本，详情见 [MASTERGO_WORKFLOW.md](MASTERGO_WORKFLOW.md)。
 
 仓库根目录可直接作为 Obsidian vault。便携的外观和核心插件设置可以提交；`.obsidian/workspace.json`、移动端工作区和缓存已排除，避免设备窗口、标签与搜索状态污染 Git 或触发内容构建。
 
