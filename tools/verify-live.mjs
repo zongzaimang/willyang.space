@@ -28,7 +28,7 @@ for(let attempt=0;attempt<attempts;attempt++) {
     // Check every route and asset, not merely a successful workflow status.
     const files=Object.entries(expected.files??deployed.files).filter(([f])=>!['.nojekyll','CNAME'].includes(f));
     for(let start=0;start<files.length;start+=8) await Promise.all(files.slice(start,start+8).map(async([file,digest])=>{
-      const url=new URL(`/${file}`,base);url.searchParams.set('release',expected.version);
+      const url=new URL('/'+file.split('/').map(encodeURIComponent).join('/'),base);url.searchParams.set('release',expected.version);
       const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
       if(!response.ok||hash(Buffer.from(await response.arrayBuffer()))!==digest) throw new Error(`Live file differs: ${file} (HTTP ${response.status})`);
     }));

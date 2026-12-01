@@ -7,7 +7,7 @@ export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 export const readJSON = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 export const writeJSON = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n'); };
 export function within(root, relative) {
-  if (typeof relative !== 'string' || !relative || relative.includes('\\') || relative.includes('\0') || relative.split('/').some(x => !x || x === '.' || x === '..') || path.isAbsolute(relative) || /[:?#]/.test(relative)) throw new Error(`Unsafe path: ${relative}`);
+  if (typeof relative !== 'string' || !relative || relative.includes('\\') || relative.includes('\0') || relative.split('/').some(x => !x || x === '.' || x === '..') || path.isAbsolute(relative) || /[:?]/.test(relative)) throw new Error(`Unsafe path: ${relative}`);
   const target = path.resolve(root, relative);
   if (!target.startsWith(path.resolve(root) + path.sep)) throw new Error(`Path escapes root: ${relative}`);
   let current = root;

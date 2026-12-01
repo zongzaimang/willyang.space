@@ -153,3 +153,43 @@ test('stale responsive variants fall back to originals and are not copied',t=>{
   assert.notEqual(variants.hash,hash(fs.readFileSync(file)));
   for(const image of variants.images) assert.ok(!Object.hasOwn(built.files,image.file));
 });
+
+test('Obsidian attachments with URL punctuation build and retain working image links',t=>{
+  const dir=fixture(t),current=project(dir),file=config(dir);
+  const names=["cover & detail.png","cover 100%.png","cover #1.png","designer's cover.png"];
+  const original=path.join(dir,current.cover.file);
+  for(const name of names) fs.copyFileSync(original,path.join(dir,'assets',name));
+  replace(file,imagePattern(current.cover.file),()=>names.map(name=>'![['+name+']]').join('\n\n'));
+  buildSite(dir);
+  const out=path.join(dir,'dist-static');
+  const detail=fs.readFileSync(path.join(out,current.slug,'index.html'),'utf8');
+  for(const [index,url] of ['cover%20%26%20detail.png','cover%20100%25.png','cover%20%231.png','designer%27s%20cover.png'].entries()) {
+    assert.ok(detail.includes('src="/assets/'+url+'"'));
+    assert.ok(detail.includes('href="/assets/'+url+'" data-view-image'));
+    assert.deepEqual(fs.readFileSync(path.join(out,'assets',names[index])),fs.readFileSync(original));
+  }
+});
+
+test('the project introduction preserves Markdown links and keeps description metadata plain',t=>{
+  const dir=fixture(t),current=project(dir);
+  replace(config(dir),current.description,'Meet [the product](https://example.com/product) in **detail**.');
+  buildSite(dir);
+  const html=fs.readFileSync(path.join(dir,'dist-static',current.slug,'index.html'),'utf8');
+  assert.ok(html.includes('<p class="intro">Meet <a href="https://example.com/product">the product</a> in <strong>detail</strong>.</p>'));
+  assert.ok(html.includes('<meta name="description" content="Meet the product in detail.">'));
+});
+
+test('reimport replaces the last Markdown image even without a trailing newline',t=>{
+  const dir=fixture(t),before=project(dir),file=config(dir);
+  for (const caption of ['', '\n\n*Last image caption*']) {
+    fs.writeFileSync(file,fs.readFileSync(path.join(root,before.sourceFile),'utf8').trimEnd()+caption);
+    const source=path.join(dir,'exports');
+    fs.mkdirSync(source,{recursive:true});
+    fs.copyFileSync(path.join(dir,before.images.at(-1).file),path.join(source,'01.png'));
+    importProject(dir,id,source,{apply:true});
+    const after=project(dir);
+    assert.equal(after.images.length,1);
+    assert.match(after.cover.file,/\/imports\/[^/]+\/01\.png$/);
+    assert.equal(after.images[0].caption,caption?'Last image caption':'');
+  }
+});
