@@ -89,7 +89,7 @@ export function importProject(workspace,id,source,{apply=false}={}) {
     const basename=regexEscape(path.basename(image.file)),full=regexEscape(image.file);
     prose=prose
       .replace(new RegExp(`!\\[\\[${basename}(?:\\|[^\\]]+)?\\]\\]`,'g'),'')
-      .replace(new RegExp(`^!\\[[^\\]]*\\]\\(<?\\/?${full}>?\\)\\r?\\n(?:\\r?\\n\\*[^\\r\\n]*\\*\\r?\\n)?(?:\\r?\\n)?`,'gm'),'');
+      .replace(new RegExp(`^!\\[[^\\]]*\\]\\(<?\\/?${full}>?\\)(?:\\r?\\n|$)(?:\\r?\\n\\*[^\\r\\n]*\\*(?:\\r?\\n|$))?(?:\\r?\\n)?`,'gm'),'');
   }
   prose=prose.trim();
   const imageBody=p.images.map(image=>`![${image.alt}](/${image.file})${image.caption?`\n\n*${image.caption}*`:''}`).join('\n\n');

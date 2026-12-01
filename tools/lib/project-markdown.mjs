@@ -62,6 +62,7 @@ export function readProjectMarkdown(root, relativeFile) {
   const bodyBlocks = [];
   const images = [];
   let description = '';
+  let descriptionHTML = '';
 
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
@@ -91,7 +92,11 @@ export function readProjectMarkdown(root, relativeFile) {
     }
     if (token.type === 'paragraph') {
       const text = plainText(token.tokens);
-      if (!description) { description = text; continue; }
+      if (!description) {
+        description = text;
+        descriptionHTML = inlineHTML(token.tokens);
+        continue;
+      }
       bodyBlocks.push({ type: 'paragraph', html: inlineHTML(token.tokens) });
       continue;
     }
@@ -116,6 +121,7 @@ export function readProjectMarkdown(root, relativeFile) {
     startedAt: metadata.date,
     cover,
     description,
+    descriptionHTML,
     images,
     bodyBlocks,
     contentFormat: 'markdown'
