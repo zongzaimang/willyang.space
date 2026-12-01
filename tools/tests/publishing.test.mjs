@@ -56,8 +56,8 @@ test('all projects are sourced from the flat Markdown collection',t=>{
 test('About and footer emails follow the site configuration',t=>{
   const dir=fixture(t);buildSite(dir);
   const about=fs.readFileSync(path.join(dir,'dist-static/about.html'),'utf8');
-  assert.match(about,/class="footer-contact" href="mailto:hello@willyang\.design">hello@willyang\.design/);
-  assert.match(about,/<h2>Contact<\/h2><p><a href="mailto:hello@willyang\.design">hello@willyang\.design<\/a>/);
+  assert.match(about,/class="footer-contact" href="mailto:wyspac@gmail\.com">hello@willyang\.design/);
+  assert.match(about,/<h2>Contact<\/h2><p><a href="mailto:wyspac@gmail\.com">hello@willyang\.design<\/a>/);
 });
 test('drafts, ready items, archives and their unique images never enter production',t=>{
   const dir=fixture(t);

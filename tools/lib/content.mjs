@@ -70,11 +70,12 @@ export function validateProject(root, p, complete = p.status !== 'draft' && p.st
 }
 export function loadContent(root) {
   const site = readJSON(path.join(root, 'content/site.json'));
-  for (const key of ['name', 'namePrimary', 'nameSuffix', 'discipline', 'email', 'footerEmail', 'origin', 'lang']) text(site[key], `site.${key}`);
+  for (const key of ['name', 'namePrimary', 'nameSuffix', 'discipline', 'email', 'footerEmail', 'contactRecipient', 'origin', 'lang']) text(site[key], `site.${key}`);
   const origin = new URL(site.origin);
   if (origin.protocol !== 'https:' || origin.origin !== site.origin) throw new Error('site.origin must be an HTTPS origin without a trailing slash');
   if (!/^[^\s<>@]+@[^\s<>@]+$/.test(site.email)) throw new Error('Invalid contact email');
   if (!/^[^\s<>@]+@[^\s<>@]+$/.test(site.footerEmail)) throw new Error('Invalid footer email');
+  if (!/^[^\s<>@]+@[^\s<>@]+$/.test(site.contactRecipient)) throw new Error('Invalid contact recipient');
   if (!Array.isArray(site.navigation) || !site.navigation.length) throw new Error('Navigation is required');
   for (const n of site.navigation) { text(n.label,'navigation.label'); if (!/^\/(?:[a-z0-9-]+(?:\.html)?\/?)?$/.test(n.url)) throw new Error('Invalid navigation URL'); }
   const folder = path.join(root, '_projects');
